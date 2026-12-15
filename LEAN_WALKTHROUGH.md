@@ -27,8 +27,8 @@ lake build
 - `lake` is Lean's build tool. `lean-toolchain` fixes the Lean version; `lakefile.toml` and `lake-manifest.json` fix the
   exact versions of the libraries.
 - On a fresh clone, the libraries (several GB) must be downloaded first.
-- A successful build means that Lean's kernel has checked every proof. At present there is one warning,
-  `declaration uses sorry`; see section 7.
+- A successful build without the warning `declaration uses sorry` means that Lean's kernel has checked every proof. At
+  present there is no such warning; see section 7.
 
 To explore, open the folder in VS Code with the Lean 4 extension. Put the cursor inside a proof: the panel "Lean
 Infoview" shows what is known and what is still to prove (the line starting with `⊢`). These commands can be typed
@@ -226,7 +226,8 @@ Line by line:
 
 `omega` and `simp` are not needed here. They do the work in `loop_eq` and in the proofs of the next section.
 
-`HC.monoidal_starts`, at the end of the file, shows that the literal algorithm is right if the shifts are ignored.
+Two results further down show where the literal algorithm is right: `HC.monoidal_starts` (if the shifts are ignored) and
+`HC.monoidalAt_one` (for F = L(1) and X starting at or above the wall).
 
 **What you can learn here**
 - how to turn a recipe in prose into a recursive function, and how to prove a closed formula for it
@@ -281,8 +282,8 @@ Kor. 6.4.3 of the dissertation no such choice exists for the modules.
 `sorry` is accepted as a proof of anything. Lean then warns at each place, and `#print axioms` shows `sorryAx` for every theorem
 that depends on it. So a statement with `sorry` is a conjecture that is at least well-formed.
 
-One is left: `HC.monoidalAt_one`. It says that the **literal** algorithm is right for F = L(1), if X starts at or above the wall without
-shifts. It has only been tested numerically. Nothing else depends on it.
+None is left in this project. The last one was `HC.monoidalAt_one`: the **literal** algorithm is right for F = L(1), if X starts
+at or above the wall. The reason is that L(1) ⊙ X then creates no new shift, so the two mistakes of section 6 cannot show.
 
 A proof checked by Lean guarantees the statement as it is written in Lean. Whether that statement is the one you meant is for
 you to judge. So read the definitions more carefully than the proofs.
@@ -303,4 +304,4 @@ lake build CrystalSL2.Checks
 1. Evaluate `Comp.odot 4 (-1, 0)` and compare it with 2i − 2.
 2. Prove `example : (L 3).wt 1 = 1 := by decide`. Then change the right side to 2 and read the error.
 3. State and prove that L(n) has exactly one element with `(L n).e α x = none`.
-4. Prove `HC.monoidalAt_one`.
+4. Show that the hypothesis in `HC.monoidalAt_one` is needed: refute `HC.MonoidalAt 1 1 ⟨-2, fun _ => 0⟩` in the style of `not_monoidalAt`.

@@ -175,11 +175,6 @@ theorem not_monoidalAt : ¬ MonoidalAt 1 2 zero := by
   intro h
   exact absurd (congrArg (Multiset.map label) h) (by decide)
 
-/-- With shifts, the claim for `F = L(1)`, when `X` starts at or above `-ρ` without shifts
-(checked numerically for `n < 7`, `s < 8`; proof to do). -/
-theorem monoidalAt_one (n : ℕ) (s : ℤ) (hs : -1 ≤ s) : MonoidalAt n 1 ⟨s, fun _ => 0⟩ := by
-  sorry
-
 end HC
 
 /-! ## The corrected shift rule
@@ -489,6 +484,85 @@ theorem HC.monoidal_starts (n m : ℕ) (X : HC) :
   rw [HC.start_odotUnion n _ _ (HC.start_odot m X 0), ← Comp.monoidalAt n m (X.start, 0)]
   rw [HC.odotSum, Comp.odotSum, Multiset.map_bind, Multiset.map_bind]
   exact Multiset.bind_congr fun p _ => HC.start_odot p X 0
+
+/-! ## The literal algorithm for `F = L(1)` -/
+
+section
+open Finset
+
+/-- The copy of `X` that starts at `u`, with `⟨c⟩` added at and below the wall if `u ≤ -1`. -/
+def HC.moved (X : HC) (u : ℤ) (c : ℕ) : HC :=
+  if u ≤ -1 then HC.addShift c ⟨u, X.shift⟩ else ⟨u, X.shift⟩
+
+theorem HC.moved_zero (X : HC) (u : ℤ) : X.moved u 0 = ⟨u, X.shift⟩ := by
+  simp [HC.moved, HC.addShift]
+
+theorem HC.moved_of_lt (X : HC) (u : ℤ) (c : ℕ) (h : -1 < u) : X.moved u c = ⟨u, X.shift⟩ := by
+  simp [HC.moved, h]
+
+theorem HC.odot_eq_sum (n : ℕ) (X : HC) :
+    HC.odot n X = ∑ j ∈ range (n + 1), {X.moved (X.start + n - 2 * j) (2 * (n - j))} := by
+  rw [← Multiset.sum_map_singleton (HC.odot n X), HC.odot_eq, Multiset.map_map]; rfl
+
+/-- For `F = L(1)` and any `X` starting at or above the wall the literal algorithm is right, whatever
+shifts `X` carries: the first step creates no shift. -/
+theorem HC.monoidalAt_one (n : ℕ) (X : HC) (hs : -1 ≤ X.start) : HC.MonoidalAt n 1 X := by
+  have hF : HC.odot 1 X = {(⟨X.start + 1, X.shift⟩ : HC)} + {(⟨X.start - 1, X.shift⟩ : HC)} := by
+    rw [HC.odot_eq_sum, sum_range_succ, sum_range_one]
+    rw [HC.moved_of_lt _ _ _ (by push_cast; omega)]
+    simp only [Nat.sub_self, mul_zero, HC.moved_zero]
+    congr 3 <;> (push_cast; ring)
+  have hR : HC.odotUnion n (HC.odot 1 X) =
+      HC.odot n ⟨X.start + 1, X.shift⟩ + HC.odot n ⟨X.start - 1, X.shift⟩ := by
+    rw [hF, HC.odotUnion, Multiset.add_bind, Multiset.singleton_bind, Multiset.singleton_bind]
+  rw [HC.MonoidalAt, hR]
+  cases n with
+  | zero =>
+    have h0 : ∀ Y : HC, HC.odot 0 Y = {Y} := fun Y => by
+      rw [HC.odot_eq_sum, sum_range_one]; simp [HC.moved_zero]
+    rw [HC.cg_zero, HC.odotSum, Multiset.singleton_bind, h0, h0, hF]
+  | succ n =>
+    have hcg : HC.cg (n + 1) 1 = {n + 2} + {n} := by
+      simp only [HC.cg, show min (n + 1) 1 = 1 by omega, Multiset.range_succ, Multiset.range_zero,
+        Multiset.map_cons, Multiset.map_zero, show n + 1 + 1 - 2 * 1 = n by omega,
+        show n + 1 + 1 - 2 * 0 = n + 2 by omega]
+      exact Multiset.cons_swap _ _ _
+    rw [hcg, HC.odotSum, Multiset.add_bind, Multiset.singleton_bind, Multiset.singleton_bind,
+      HC.odot_eq_sum, HC.odot_eq_sum, HC.odot_eq_sum, HC.odot_eq_sum,
+      sum_range_succ' _ (n + 2), sum_range_succ _ (n + 1),
+      sum_range_succ' _ (n + 1), sum_range_succ _ (n + 1)]
+    obtain ⟨P, hP⟩ : ∃ P : ℤ → ℕ → Multiset HC, ∀ u c, P u c = {X.moved u c} :=
+      ⟨_, fun _ _ => rfl⟩
+    have hX : ∀ (Y : HC) (u : ℤ) (c : ℕ), Y.shift = X.shift →
+        ({Y.moved u c} : Multiset HC) = P u c := by
+      intro Y u c h; rw [hP, HC.moved, HC.moved, h]
+    have hX1 := fun u c => hX ⟨X.start + 1, X.shift⟩ u c rfl
+    have hX2 := fun u c => hX ⟨X.start - 1, X.shift⟩ u c rfl
+    simp only [← hP, hX1, hX2]
+    have key : ∀ (u v : ℤ) (c d : ℕ), u = v → c = d → P u c = P v d := by
+      rintro _ _ _ _ rfl rfl; rfl
+    have hA : ∑ j ∈ range (n + 1), P (X.start + ((n + 2 : ℕ) : ℤ) - 2 * ((j + 1 : ℕ) : ℤ))
+          (2 * (n + 2 - (j + 1))) =
+        ∑ j ∈ range (n + 1), P (X.start - 1 + ((n + 1 : ℕ) : ℤ) - 2 * (j : ℤ))
+          (2 * (n + 1 - j)) :=
+      sum_congr rfl fun j _ => key _ _ _ _ (by push_cast; ring) (by omega)
+    have hB : ∑ j ∈ range (n + 1), P (X.start + (n : ℤ) - 2 * (j : ℤ)) (2 * (n - j)) =
+        ∑ j ∈ range (n + 1), P (X.start + 1 + ((n + 1 : ℕ) : ℤ) - 2 * ((j + 1 : ℕ) : ℤ))
+          (2 * (n + 1 - (j + 1))) :=
+      sum_congr rfl fun j _ => key _ _ _ _ (by push_cast; ring) (by omega)
+    have hC : P (X.start + ((n + 2 : ℕ) : ℤ) - 2 * ((0 : ℕ) : ℤ)) (2 * (n + 2 - 0)) =
+        P (X.start + 1 + ((n + 1 : ℕ) : ℤ) - 2 * ((0 : ℕ) : ℤ)) (2 * (n + 1 - 0)) := by
+      rw [hP, hP, HC.moved_of_lt _ _ _ (by push_cast; omega),
+        HC.moved_of_lt _ _ _ (by push_cast; omega)]
+      congr 2; push_cast; ring
+    have hD : P (X.start + ((n + 2 : ℕ) : ℤ) - 2 * ((n + 1 + 1 : ℕ) : ℤ))
+          (2 * (n + 2 - (n + 1 + 1))) =
+        P (X.start - 1 + ((n + 1 : ℕ) : ℤ) - 2 * ((n + 1 : ℕ) : ℤ)) (2 * (n + 1 - (n + 1))) :=
+      key _ _ _ _ (by push_cast; ring) (by omega)
+    rw [hA, hB, hC, hD]
+    abel
+
+end
 
 /-! ## Sign convention
 
