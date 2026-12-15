@@ -1,0 +1,13 @@
+name = "CrystalSL2"
+defaultTargets = ["CrystalSL2"]
+
+# Pinned to TauCeti's nightly-verified snapshot tag `main-2026-12-15`.
+# Only `main-YYYY-MM-DD` snapshots and toolchain tags have a prebuilt trusted cache,
+# so move this pin only to another such commit (and update lean-toolchain to match).
+[[require]]
+name = "TauCeti"
+git = "https://github.com/TauCetiProject/TauCeti"
+rev = "34fa879e967603321a026f88f7a44de1d8eca45a"
+
+[[lean_lib]]
+name = "CrystalSL2"
