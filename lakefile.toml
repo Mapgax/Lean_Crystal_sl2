@@ -9,5 +9,7 @@ name = "TauCeti"
 git = "https://github.com/TauCetiProject/TauCeti"
 rev = "34fa879e967603321a026f88f7a44de1d8eca45a"
 
+# Any warning fails the build, and a `sorry` counts as a warning.
 [[lean_lib]]
 name = "CrystalSL2"
+leanOptions = { warn.sorry = true, warningAsError = true }

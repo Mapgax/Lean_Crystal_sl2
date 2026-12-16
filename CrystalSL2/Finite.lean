@@ -1,78 +1,48 @@
+import CrystalSL2.PartialHom
+import TauCeti.LinearAlgebra.RootSystem.SimplyConnectedRootDatum.A.Basic
 import TauCeti.RepresentationTheory.Crystal.Tensor
 import TauCeti.RepresentationTheory.Crystal.Sigma
-import Mathlib.Tactic
 
 /-!
 # Finite-dimensional `sl₂`-crystals (chapter `kristal_tensor.tex`, §"Geeignete Kategorie 𝒞")
 
-DRAFT FOR REVIEW. Weights are integers in units of `ρ`, so `α = 2` and `⟨H, wt b⟩ = wt b`.
+DRAFT FOR REVIEW. The root datum is TauCeti's pinned simply connected datum of type `A₁`. Its weight
+lattice is `Fin 1 → ℤ`, in units of the fundamental weight `ρ`, so `α = 2` and `⟨H, wt b⟩ = wt b 0`.
 In the chapter's notation `Ψ` (string function) is `φ` here, and `0` is `none`.
 -/
 
 namespace CrystalSL2
 
-open TauCeti
+open TauCeti TauCeti.DynkinType
 
 /-! ## The root datum of `sl₂` -/
 
-/-- The roots `α = 2` (index `true`) and `-α = -2` (index `false`). -/
-def rootFun (i : Bool) : ℤ := if i then 2 else -2
+/-- The root datum of `SL₂`: TauCeti's pinned simply connected root datum of type `A₁`. Both lattices
+are `Fin 1 → ℤ`; the roots are `±2` and the coroots `±1`. -/
+abbrev datum := typeASimplyConnectedRootDatum 1
 
-/-- The coroots `±1`. -/
-def corootFun (i : Bool) : ℤ := if i then 1 else -1
-
-/-- The root datum of `SL₂`: weight lattice `ℤ = ℤρ`, roots `±2`, coroots `±1`. -/
-def datum : RootDatum Bool ℤ ℤ where
-  toLinearMap := LinearMap.mul ℤ ℤ
-  isPerfPair_toLinearMap := by
-    constructor
-    · constructor
-      · intro a b h; simpa using LinearMap.congr_fun h 1
-      · intro f; exact ⟨f 1, by ext; simp⟩
-    · constructor
-      · intro a b h; simpa using LinearMap.congr_fun h 1
-      · intro f; exact ⟨f 1, by ext; simp⟩
-  root := ⟨rootFun, by decide⟩
-  coroot := ⟨corootFun, by decide⟩
-  root_coroot_two i := by cases i <;> rfl
-  reflectionPerm _ := Equiv.swap false true
-  reflectionPerm_root i j := by cases i <;> cases j <;> rfl
-  reflectionPerm_coroot i j := by cases i <;> cases j <;> rfl
-
-theorem datum_root (i : Bool) : datum.root i = rootFun i := rfl
-theorem datum_coroot (i : Bool) : datum.coroot i = corootFun i := rfl
-theorem datum_pairing (a c : ℤ) : datum.toLinearMap a c = a * c := rfl
-
-/-- The base `{α}`. -/
-def base : datum.Base where
-  support := {true}
-  linearIndepOn_root := by
-    simp [LinearIndepOn, datum_root, rootFun]
-  linearIndepOn_coroot := by
-    simp [LinearIndepOn, datum_coroot, corootFun]
-  root_mem_or_neg_mem i := by
-    have h : (2 : ℤ) ∈ AddSubmonoid.closure (datum.root '' (({true} : Finset Bool) : Set Bool)) :=
-      AddSubmonoid.subset_closure ⟨true, by simp, rfl⟩
-    cases i
-    · exact Or.inr h
-    · exact Or.inl h
-  coroot_mem_or_neg_mem i := by
-    have h : (1 : ℤ) ∈
-        AddSubmonoid.closure (datum.coroot '' (({true} : Finset Bool) : Set Bool)) :=
-      AddSubmonoid.subset_closure ⟨true, by simp, rfl⟩
-    cases i
-    · exact Or.inr h
-    · exact Or.inl h
+/-- The base `{α}`, again TauCeti's. -/
+abbrev base := typeASimplyConnectedBase 1
 
 /-- The unique simple root. -/
-def α : base.support := ⟨true, Finset.mem_singleton_self true⟩
+def α : base.support := typeASimpleSupportEquiv 1 0
 
 theorem eq_α (i : base.support) : i = α :=
-  Subtype.ext (Finset.mem_singleton.1 i.2)
+  (typeASimpleSupportEquiv 1).symm.injective (Subsingleton.elim _ _)
 
-theorem root_α : datum.root (α : Bool) = 2 := rfl
+theorem datum_pairing (a c : Fin 1 → ℤ) : datum.toLinearMap a c = a 0 * c 0 := by
+  simp [dotProduct]
 
-theorem pairing_α (a : ℤ) : datum.toLinearMap a (datum.coroot (α : Bool)) = a := mul_one a
+theorem root_α : datum.root α = 2 := by
+  rw [α, coe_typeASimpleSupportEquiv, root_typeASimpleIndex]
+  decide
+
+theorem coroot_α : datum.coroot α = 1 := by
+  rw [α, coe_typeASimpleSupportEquiv, coroot_typeASimpleIndex]
+  decide
+
+theorem pairing_α (a : Fin 1 → ℤ) : datum.toLinearMap a (datum.coroot α) = a 0 := by
+  rw [coroot_α, datum_pairing, Pi.one_apply, mul_one]
 
 /-- A semiregular `sl₂`-crystal (chapter, Def. `kristal-def`, with the semiregularity the chapter
 assumes from then on). -/
@@ -83,7 +53,7 @@ abbrev Crystal (B : Type) := NormalCrystal datum base B
 /-- The crystal `L(n)`, with `n + 1` elements. The element `k` is `f̃ᵏ` of the highest element, so
 it is the chapter's `e_{n-2k}`. -/
 def L (n : ℕ) : Crystal (Fin (n + 1)) where
-  wt k := (n : ℤ) - 2 * k
+  wt k _ := (n : ℤ) - 2 * k
   e _ k := if h : 0 < k.val then some ⟨k - 1, by omega⟩ else none
   f _ k := if h : k.val < n then some ⟨k + 1, by omega⟩ else none
   ε _ k := k
@@ -95,7 +65,8 @@ def L (n : ℕ) : Crystal (Fin (n + 1)) where
     rw [eq_α i]
     simp only [Option.dite_none_right_eq_some, Option.some.injEq, Fin.ext_iff] at h
     obtain ⟨h, h'⟩ := h
-    rw [root_α]; omega
+    funext
+    simp only [root_α, Pi.add_apply, Pi.ofNat_apply]; omega
   ε_eq_zero_iff {_ x} := by
     by_cases h : 0 < x.val
     · simp only [h, dite_true, reduceCtorEq, iff_false]; omega
@@ -121,13 +92,13 @@ variable {B₁ B₂ : Type} (c : Crystal B₁) (d : Crystal B₂) (x : B₁) (y 
 theorem rule_wt : (c.tensor d).wt (x, y) = c.wt x + d.wt y := rfl
 
 /-- Clause 2: `ε(b₁⊗b₂) = max{ε(b₁), ε(b₂) - ⟨H, wt b₁⟩}`. -/
-theorem rule_ε : ((c.tensor d).ε α (x, y) : ℤ) = max (c.ε α x : ℤ) (d.ε α y - c.wt x) := by
+theorem rule_ε : ((c.tensor d).ε α (x, y) : ℤ) = max (c.ε α x : ℤ) (d.ε α y - c.wt x 0) := by
   have h := c.φ_sub_ε α x
   rw [pairing_α] at h
   simp only [NormalCrystal.tensor_ε]; omega
 
 /-- Clause 3: `Ψ(b₁⊗b₂) = max{Ψ(b₁) + ⟨H, wt b₂⟩, Ψ(b₂)}`. -/
-theorem rule_φ : ((c.tensor d).φ α (x, y) : ℤ) = max (c.φ α x + d.wt y : ℤ) (d.φ α y) := by
+theorem rule_φ : ((c.tensor d).φ α (x, y) : ℤ) = max (c.φ α x + d.wt y 0 : ℤ) (d.φ α y) := by
   have h := d.φ_sub_ε α y
   rw [pairing_α] at h
   simp only [NormalCrystal.tensor_φ]; omega
@@ -196,7 +167,8 @@ noncomputable def cgIso (n m : ℕ) (h : m ≤ n) :
     have h1 := a.2; have h3 := k.2
     change ((L n).tensor (L m)).wt (cgMap n m h ⟨a, k⟩) = (L (n + m - 2 * a)).wt k
     unfold cgMap
-    split_ifs with hk <;> dsimp only at hk <;> rw [rule_wt] <;> simp only [L] <;> omega
+    split_ifs with hk <;> dsimp only at hk <;> rw [rule_wt] <;> funext <;>
+      simp only [L, Pi.add_apply] <;> omega
   e_toFun := by
     rintro i ⟨a, k⟩
     rw [eq_α i]
@@ -234,39 +206,28 @@ theorem clebschGordan (n m : ℕ) (h : m ≤ n) :
 
 /-! ## Morphisms which may send elements to `0`, and the failure of self-duality -/
 
-/-- The chapter's morphisms of crystals. TauCeti's `StrictHom` never sends an element to `0`, so
-it cannot express `ev`; hence this new definition. -/
-structure Mor {B B' : Type} (c : Crystal B) (d : Crystal B') where
-  toFun : B → Option B'
-  wt_eq {x y} : toFun x = some y → d.wt y = c.wt x
-  ε_eq {x y} : toFun x = some y → d.ε α y = c.ε α x
-  φ_eq {x y} : toFun x = some y → d.φ α y = c.φ α x
-  map_e {x x' y y'} : toFun x = some y → c.e α x = some x' → toFun x' = some y' →
-    d.e α y = some y'
-  map_f {x x' y y'} : toFun x = some y → c.f α x = some x' → toFun x' = some y' →
-    d.f α y = some y'
+/-- The chapter's morphisms of crystals, which may send elements to `0`: the case `sl₂` of
+`TauCeti.NormalCrystal.PartialHom`. The chapter also asks for compatibility with `Ψ` and `f̃`; both
+follow, see `PartialHom.φ_of_eq_some` and `PartialHom.f_of_eq_some`. -/
+abbrev Mor {B B' : Type} (c : Crystal B) (d : Crystal B') := NormalCrystal.PartialHom c d
 
 /-- `cas : L(0) → L(1) ⊗ L(1)`, hitting the isolated point `(highest) ⊗ (lowest)`. -/
 def cas : Mor (L 0) ((L 1).tensor (L 1)) where
   toFun _ := some (0, 1)
-  wt_eq {x y} h := by obtain rfl := Option.some.inj h; revert x; decide
-  ε_eq {x y} h := by obtain rfl := Option.some.inj h; revert x; decide
-  φ_eq {x y} h := by obtain rfl := Option.some.inj h; revert x; decide
-  map_e {x x' y y'} _ h := by
+  wt_of_toFun_eq_some {x y} h := by obtain rfl := Option.some.inj h; revert x; decide
+  ε_of_toFun_eq_some {i x y} h := by
+    rw [eq_α i]; obtain rfl := Option.some.inj h; revert x; decide
+  e_of_toFun_eq_some {i x x' y y'} _ h := by
     have h0 : ∀ z, (L 0).e α z = none := by decide
-    simp [h0] at h
-  map_f {x x' y y'} _ h := by
-    have h0 : ∀ z, (L 0).f α z = none := by decide
-    simp [h0] at h
+    rw [eq_α i, h0] at h
+    simp at h
 
 /-- `ev : L(1) ⊗ L(1) → L(0)`, sending the isolated point to the point and the rest to `0`. -/
 def ev : Mor ((L 1).tensor (L 1)) (L 0) where
   toFun x := if x = (0, 1) then some 0 else none
-  wt_eq {x y} h := by revert x y; decide
-  ε_eq {x y} h := by revert x y; decide
-  φ_eq {x y} h := by revert x y; decide
-  map_e {x x' y y'} := by revert x x' y y'; decide
-  map_f {x x' y y'} := by revert x x' y y'; decide
+  wt_of_toFun_eq_some {x y} h := by revert x y; decide
+  ε_of_toFun_eq_some {i x y} h := by rw [eq_α i]; revert x y; decide
+  e_of_toFun_eq_some {i x x' y y'} := by rw [eq_α i]; revert x x' y y'; decide
 
 /-- `cas` is the only nonzero morphism `L(0) → L(1) ⊗ L(1)`. -/
 theorem cas_unique (g : Mor (L 0) ((L 1).tensor (L 1))) :
@@ -275,7 +236,7 @@ theorem cas_unique (g : Mor (L 0) ((L 1).tensor (L 1))) :
   | none => left; funext x; rw [Fin.fin_one_eq_zero x, h]
   | some y =>
     right; funext x; rw [Fin.fin_one_eq_zero x, h]
-    have h1 := g.wt_eq h; have h2 := g.ε_eq h
+    have h1 := g.wt_of_eq_some h; have h2 := g.ε_of_eq_some (i := α) h
     revert h1 h2; clear h; revert y; decide
 
 /-- `ev` is the only nonzero morphism `L(1) ⊗ L(1) → L(0)`. -/
@@ -286,7 +247,7 @@ theorem ev_unique (g : Mor ((L 1).tensor (L 1)) (L 0)) :
     cases h : g.toFun x with
     | none => rfl
     | some y =>
-      have h1 := g.wt_eq h; have h2 := g.ε_eq h
+      have h1 := g.wt_of_eq_some h; have h2 := g.ε_of_eq_some (i := α) h
       exfalso; revert h1 h2 hx; clear h; revert x y; decide
   cases h : g.toFun (0, 1) with
   | none => left; funext x; by_cases hx : x = (0, 1); exacts [hx ▸ h, key x hx]
@@ -316,7 +277,7 @@ theorem no_selfDuality (a : Mor (L 0) ((L 1).tensor (L 1))) (b : Mor ((L 1).tens
   intro h
   have h0 := h 0
   rcases cas_unique a with ha | ha
-  · simp [ha] at h0
+  · rw [ha] at h0; simp at h0
   · rcases ev_unique b with hb | hb
     · rw [ha, hb] at h0; revert h0; decide
     · rw [ha, hb] at h0; revert h0; decide

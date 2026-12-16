@@ -6,14 +6,16 @@ and read them in the order given here.
 | Order | File | Content |
 |---|---|---|
 | 1 | `CrystalSL2/Smoke.lean` | checks that the crystal library TauCeti is reachable |
-| 2 | `CrystalSL2/Finite.lean` | the crystals L(n), the tensor product rule, Clebsch–Gordan, failure of self-duality |
-| 3 | `CrystalSL2/HarishChandra.lean` | the algorithm ⊙, its counterexample, the corrected shifts, associativity |
-| 4 | `CrystalSL2/Checks.lean` | the same theorem for small cases, by pure computation (slow, optional) |
+| 2 | `CrystalSL2/PartialHom.lean` | morphisms of crystals that may send elements to 0, for any root datum |
+| 3 | `CrystalSL2/Finite.lean` | the crystals L(n), the tensor product rule, Clebsch–Gordan, failure of self-duality |
+| 4 | `CrystalSL2/HarishChandra.lean` | the algorithm ⊙, its counterexample, the corrected shifts, associativity |
+| 5 | `CrystalSL2/Checks.lean` | the same theorem for small cases, by pure computation (slow, optional) |
 
 `notes/chapter_outline.md` links every statement of the chapter `kristal_tensor.tex` to its Lean name and
 lists the places where the chapter is wrong or ambiguous.
 
-**Conventions.** Weights are integers in units of ρ, so α = 2 and the wall −ρ is −1. The chapter's Ψ is `φ`.
+**Conventions.** Weights are integers in units of ρ, so α = 2 and the wall −ρ is −1. For finite crystals the library stores a
+weight as a vector with one entry, so the integer is `c.wt x 0`. The chapter's Ψ is `φ`.
 The chapter's 0 (as in "ẽb = 0") is `none`. The crystal B(n) is called `L n`.
 
 ## 1. Building and looking around
@@ -27,8 +29,9 @@ lake build
 - `lake` is Lean's build tool. `lean-toolchain` fixes the Lean version; `lakefile.toml` and `lake-manifest.json` fix the
   exact versions of the libraries.
 - On a fresh clone, the libraries (several GB) must be downloaded first.
-- A successful build without the warning `declaration uses sorry` means that Lean's kernel has checked every proof. At
-  present there is no such warning; see section 7.
+- A successful build means that Lean's kernel has checked every proof and that none uses `sorry` (section 7). Two options in
+  `lakefile.toml` ensure this: `warn.sorry = true` turns each `sorry` into a warning, and `warningAsError = true` lets every
+  warning fail the build.
 
 To explore, open the folder in VS Code with the Lean 4 extension. Put the cursor inside a proof: the panel "Lean
 Infoview" shows what is known and what is still to prove (the line starting with `⊢`). These commands can be typed
@@ -131,14 +134,16 @@ structure NormalCrystal (B : Type) where
 
 ## 4. `Finite.lean`
 
-**The root datum.** `datum` is X = Y = ℤ with roots ±2 and coroots ±1, indexed by `Bool`. `base` is {α}. Lean's library is made for
-all root systems, so this special case must be written out once. `eq_α` says that α is the only simple root. On a first
-reading, skip the proofs in this part.
+**The root datum.** `datum` and `base` are short names for TauCeti's `typeASimplyConnectedRootDatum 1` and
+`typeASimplyConnectedBase 1`, the case n = 1 of type Aₙ. Both lattices are `Fin 1 → ℤ`, that is ℤ¹: functions from a one-element
+set to ℤ. So a weight λ is a function, and λ 0 is the integer ⟨H, λ⟩. `root_α`, `coroot_α` and `pairing_α` translate the
+library's general formulas into α = 2, α^∨ = 1 and ⟨λ, α^∨⟩ = λ 0. `eq_α` says that α is the only simple root. On a first reading,
+skip the proofs in this part.
 
 **The crystal `L n`.** The set is `Fin (n + 1)`, and k stands for f̃ᵏ of the highest element:
 
 ```lean
-wt k := (n : ℤ) - 2 * k
+wt k _ := (n : ℤ) - 2 * k
 e _ k := if h : 0 < k.val then some ⟨k - 1, by omega⟩ else none
 f _ k := if h : k.val < n then some ⟨k + 1, by omega⟩ else none
 ε _ k := k
@@ -171,7 +176,10 @@ theorem clebschGordan (n m : ℕ) (h : m ≤ n) :
 4. `cgMap_bijective`: the hooks fill the rectangle without overlap. An element (i, j) lies on hook j if i + j ≤ n, and on hook n − i otherwise.
 5. `cgIso` checks that `cgMap` respects wt and ẽ. That is enough, since f̃, ε and φ are determined by these.
 
-**Self-duality fails.** `Mor` is the chapter's notion of morphism, which may send elements to 0. `cas` and `ev` are the only candidates for
+**Self-duality fails.** `Mor` is the chapter's notion of morphism, which may send elements to 0. It is the sl₂ case of
+`PartialHom` from `PartialHom.lean`: a map `B → Option B'` with conditions wherever the images are not 0. That file works for
+every root datum and proves that identities and compositions behave as they should. It assumes only wt, ε and ẽ; the
+conditions on φ and f̃ follow (`φ_of_eq_some`, `f_of_eq_some`). `cas` and `ev` are the only candidates for
 coevaluation and evaluation (`cas_unique`, `ev_unique`). `not_dual` shows that both zigzag composites are zero, and
 `no_selfDuality` that no other choice helps. These are finite checks, so `decide` does most of the work.
 
@@ -279,7 +287,7 @@ Kor. 6.4.3 of the dissertation no such choice exists for the modules.
 
 ## 7. How to read a `sorry`
 
-`sorry` is accepted as a proof of anything. Lean then warns at each place, and `#print axioms` shows `sorryAx` for every theorem
+`sorry` is accepted as a proof of anything. Lean then warns at each place (in this project the build fails), and `#print axioms` shows `sorryAx` for every theorem
 that depends on it. So a statement with `sorry` is a conjecture that is at least well-formed.
 
 None is left in this project. The last one was `HC.monoidalAt_one`: the **literal** algorithm is right for F = L(1), if X starts
@@ -302,6 +310,6 @@ lake build CrystalSL2.Checks
 ## 9. Exercises
 
 1. Evaluate `Comp.odot 4 (-1, 0)` and compare it with 2i − 2.
-2. Prove `example : (L 3).wt 1 = 1 := by decide`. Then change the right side to 2 and read the error.
+2. Prove `example : (L 3).wt 1 0 = 1 := by decide`. Then change the right side to 2 and read the error.
 3. State and prove that L(n) has exactly one element with `(L n).e α x = none`.
 4. Show that the hypothesis in `HC.monoidalAt_one` is needed: refute `HC.MonoidalAt 1 1 ⟨-2, fun _ => 0⟩` in the style of `not_monoidalAt`.

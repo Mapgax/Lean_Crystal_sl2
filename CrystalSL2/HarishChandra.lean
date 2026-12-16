@@ -159,7 +159,7 @@ theorem ruleF_eq (n : ℕ) (p : Fin (n + 1) × ℕ) : ruleF n p = some (p.1, p.2
 
 /-- The string `{j} × X` has the weights of the component `j` of the algorithm. -/
 theorem wt_component (n : ℕ) (X : HC) (j : Fin (n + 1)) (i : ℕ) :
-    (component n X j).wt i = (L n).wt j + X.wt i := by
+    (component n X j).wt i = (L n).wt j 0 + X.wt i := by
   have : (component n X j).start = X.start + n - 2 * (j : ℕ) := by
     unfold component; split_ifs <;> rfl
   simp only [wt, this, L]; ring
