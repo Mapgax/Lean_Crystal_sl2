@@ -11,8 +11,8 @@ and read them in the order given here.
 | 4 | `CrystalSL2/HarishChandra.lean` | the algorithm ⊙, its counterexample, the corrected shifts, associativity |
 | 5 | `CrystalSL2/Checks.lean` | the same theorem for small cases, by pure computation (slow, optional) |
 
-`notes/chapter_outline.md` links every statement of the chapter `kristal_tensor.tex` to its Lean name and
-lists the places where the chapter is wrong or ambiguous.
+The files formalize parts of an unpublished chapter, `kristal_tensor.tex`. The chapter and the author's outline of it are kept
+private; the Lean files state everything they prove in full.
 
 **Conventions.** Weights are integers in units of ρ, so α = 2 and the wall −ρ is −1. For finite crystals the library stores a
 weight as a vector with one entry, so the integer is `c.wt x 0`. The chapter's Ψ is `φ`.
@@ -275,7 +275,6 @@ The proof is the dissertation's induction on L(1) (Satz 6.3.1):
 **The sign.** <2i−2> is correct when <k> means **M<k>_n = M_{n+k}**, as in the final dissertation and in §5.1–5.2 of Straser's thesis. With
 M<k>_n = M_{n−k}, as in Straser's appendix 5.4, the same rule reads <−(2i−2)>. `SignedComp.monoidal` proves associativity
 for the shifts multiplied by any integer c, so associativity cannot decide the sign. The degrees of the quiver arrows do.
-Details: `notes/chapter_outline.md`, section 3.2.
 
 **What is not claimed.** These are equalities of multisets of components, so they say that isomorphisms exist. They say nothing about a coherent choice. By
 Kor. 6.4.3 of the dissertation no such choice exists for the modules.

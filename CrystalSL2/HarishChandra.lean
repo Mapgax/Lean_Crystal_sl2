@@ -10,7 +10,7 @@ crystals, so `HC` below is a new definition.
 Weights are integers in units of `ρ`; the wall `-ρ` is `-1`. A component is a string of vertices
 `start, start + 1, start + 2, …`, where `f̃` moves one step up.
 
-Readings chosen where the chapter is ambiguous (see `notes/chapter_outline.md`, part 3):
+Readings chosen where the chapter leaves a choice:
 * the crystal with parameter `m` starts at the weight `(m - 1)ρ`;
 * step 2 applies to components *starting at or below* `-ρ`, which is what the chapter's own example
   `L(2) ⊙ HC_{0,0}` needs;
@@ -570,8 +570,7 @@ end
 (Straser's thesis, appendix 5.4, and the 2012-01 draft of the dissertation) the same modules carry
 the negated shifts, so the rule reads `⟨-(2i-2)⟩`. `SignedComp.odot c` is the rule with the shifts
 multiplied by `c`: take `c = 1` for the first convention and `c = -1` for the second. The theorem
-holds for every `c`, so associativity cannot decide the sign; the degrees of the quiver arrows do
-(see `notes/chapter_outline.md`, 3.2). -/
+holds for every `c`, so associativity cannot decide the sign; the degrees of the quiver arrows do. -/
 
 namespace SignedComp
 
