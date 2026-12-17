@@ -3,9 +3,9 @@ import CrystalSL2.Finite
 /-!
 # The crystalline tensor algorithm `⊙` (chapter `kristal_tensor.tex`, Def. `produkt001`)
 
-DRAFT FOR REVIEW. This is the chapter's algorithm itself: it tensors a finite crystal `L(n)` with a
-one-sided infinite Harish-Chandra crystal carrying formal shifts `<a>`. TauCeti has no such
-crystals, so `HC` below is a new definition.
+This is the chapter's algorithm itself: it tensors a finite crystal `L(n)` with a
+one-sided infinite Harish-Chandra crystal carrying formal shifts `<a>`. 
+TauCeti has no such crystals, so `HC` below is a new definition.
 
 Weights are integers in units of `ρ`; the wall `-ρ` is `-1`. A component is a string of vertices
 `start, start + 1, start + 2, …`, where `f̃` moves one step up.
