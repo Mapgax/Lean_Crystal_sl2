@@ -177,10 +177,9 @@ theorem not_monoidalAt : ¬ MonoidalAt 1 2 zero := by
 
 end HC
 
-/-! ## The corrected shift rule
+/-! ## The correct shift rule
 
-The rule of the dissertation "Graduiertes Tensorieren für SL(2,ℝ)", Def. `allgemein-tensor`
-(`rest2.tex`): for `M` in the block `mρ`, the `i`-th summand of `L(n) ⊗ M` that goes through the wall
+Def. `allgemein-tensor`: for `M` in the block `mρ`, the `i`-th summand of `L(n) ⊗ M` that goes through the wall
 is `T₋₁^{n-m-2i} T_m^{-1} M ⟨2i-2⟩`. A module translated out of the wall into the block `kρ` is *two*
 strings, with starts `k` and `-2-k`, and both carry its shift. The literal algorithm `HC.odot` above
 gives the shift to the lower one only.
