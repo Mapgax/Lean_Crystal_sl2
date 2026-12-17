@@ -33,7 +33,7 @@ lake build
   `lakefile.toml` ensure this: `warn.sorry = true` turns each `sorry` into a warning, and `warningAsError = true` lets every
   warning fail the build.
 
-To explore, open the folder in VS Code with the Lean 4 extension. Put the cursor inside a proof: the panel "Lean
+To explore, open it in VS Code with the Lean 4 extension. Put the cursor inside a proof: the panel "Lean
 Infoview" shows what is known and what is still to prove (the line starting with `⊢`). These commands can be typed
 into any file that imports `CrystalSL2`:
 
@@ -45,7 +45,7 @@ open CrystalSL2
 ```
 
 The last one prints `propext, Classical.choice, Quot.sound`: the standard axioms of Lean's mathematics library. If a
-proof had a gap, `sorryAx` would appear in the list.
+proof had a gap, `sorryAx` would also be in the list.
 
 ## 2. The Lean you need
 
@@ -183,7 +183,7 @@ conditions on φ and f̃ follow (`φ_of_eq_some`, `f_of_eq_some`). `cas` and `ev
 coevaluation and evaluation (`cas_unique`, `ev_unique`). `not_dual` shows that both zigzag composites are zero, and
 `no_selfDuality` that no other choice helps. These are finite checks, so `decide` does most of the work.
 
-**What you can learn here**
+**What you can learn**
 - how a mathematical definition becomes a structure with data and proofs
 - how to build an object of such a structure (`L`)
 - how to prove an isomorphism from a formula, by cases and `omega`
@@ -237,13 +237,13 @@ Line by line:
 Two results further down show where the literal algorithm is right: `HC.monoidal_starts` (if the shifts are ignored) and
 `HC.monoidalAt_one` (for F = L(1) and X starting at or above the wall).
 
-**What you can learn here**
+**What you can learn**
 - how to turn a recipe in prose into a recursive function, and how to prove a closed formula for it
 - how to refute a statement: find a computable invariant that differs, then `decide`
 
 ## 6. `HarishChandra.lean`, second half: the corrected shifts
 
-**The rule.** It comes from Def. 6.3.2 of the dissertation. For M in the block mρ, the i-th summand of L(n) ⊗ M that goes through the wall has the shift
+**The rule.** It comes from Def. 6.3.2 of my dissertation. For M in the block mρ, the i-th summand of L(n) ⊗ M that goes through the wall has the shift.
 **<2i−2>**. Here a component has one shift for the whole string, as a module does:
 
 ```lean
@@ -276,8 +276,7 @@ The proof is the dissertation's induction on L(1) (Satz 6.3.1):
 M<k>_n = M_{n−k}, as in Straser's appendix 5.4, the same rule reads <−(2i−2)>. `SignedComp.monoidal` proves associativity
 for the shifts multiplied by any integer c, so associativity cannot decide the sign. The degrees of the quiver arrows do.
 
-**What is not claimed.** These are equalities of multisets of components, so they say that isomorphisms exist. They say nothing about a coherent choice. By
-Kor. 6.4.3 of the dissertation no such choice exists for the modules.
+**What is not claimed.** These are equalities of multisets of components, so they say that isomorphisms exist. They say nothing about a coherent choice. By Kor. 6.4.3 of my dissertation no such choice exists for the modules.
 
 **What you can learn here**
 - how to isolate the one essential computation (`gain_pair`) and leave it to case distinction and `omega`
@@ -286,8 +285,7 @@ Kor. 6.4.3 of the dissertation no such choice exists for the modules.
 
 ## 7. How to read a `sorry`
 
-`sorry` is accepted as a proof of anything. Lean then warns at each place (in this project the build fails), and `#print axioms` shows `sorryAx` for every theorem
-that depends on it. So a statement with `sorry` is a conjecture that is at least well-formed.
+`sorry` is accepted as a proof of anything. Lean then warns at each place (in this project the build fails), and `#print axioms` shows `sorryAx` for every theorem that depends on it. So a statement with `sorry` is a conjecture that is at least well-formed.
 
 None is left in this project. The last one was `HC.monoidalAt_one`: the **literal** algorithm is right for F = L(1), if X starts
 at or above the wall. The reason is that L(1) ⊙ X then creates no new shift, so the two mistakes of section 6 cannot show.
@@ -297,14 +295,13 @@ you to judge. So read the definitions more carefully than the proofs.
 
 ## 8. `Checks.lean`
 
-It proves the theorem for n, m ≤ 6, starts −5 to 5 and shifts 0, 2, 4 with a single `decide +kernel`. The general proof has made it redundant, but it is
-independent evidence. It takes about 7 minutes, so it is not part of the normal build:
+It proves the theorem for n, m ≤ 6, starts −5 to 5 and shifts 0, 2, 4 with a single `decide +kernel`. The general proof has made it redundant, but it is independent evidence. It takes about 7 minutes, so it is not part of the normal build:
 
 ```bash
 lake build CrystalSL2.Checks
 ```
 
-**What you can learn here:** the price of brute force. The general proof is checked in seconds.
+**What you can learn:** the price of brute force. The general proof is checked in seconds.
 
 ## 9. Exercises
 
