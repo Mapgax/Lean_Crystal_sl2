@@ -3,3 +3,4 @@ import CrystalSL2.PartialHom
 import CrystalSL2.Finite
 import CrystalSL2.HarishChandra
 import CrystalSL2.KashiwaraEmbedding
+import CrystalSL2.KashiwaraBridge

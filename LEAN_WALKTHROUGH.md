@@ -10,7 +10,8 @@ and read them in the order given here.
 | 3 | `CrystalSL2/Finite.lean` | the crystals L(n), the tensor product rule, Clebsch–Gordan, failure of self-duality |
 | 4 | `CrystalSL2/HarishChandra.lean` | the algorithm ⊙, its counterexample, the corrected shifts, associativity |
 | 5 | `CrystalSL2/KashiwaraEmbedding.lean` | the strings as TauCeti `KashiwaraCrystal`s, and L(n) ⊗ string |
-| 6 | `CrystalSL2/Checks.lean` | the same theorem for small cases, by pure computation (slow, optional) |
+| 6 | `CrystalSL2/KashiwaraBridge.lean` | the bridge from finite crystals (`ofNormal`), and the +ρ step as translation |
+| 7 | `CrystalSL2/Checks.lean` | the same theorem for small cases, by pure computation (slow, optional) |
 
 The files formalize parts of an unpublished chapter, `kristal_tensor.tex`. The chapter and the author's outline of it are kept
 private; the Lean files state everything they prove in full.
