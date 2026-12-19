@@ -158,7 +158,7 @@ end CrystalSL2.Kashiwara
 
 /-! ## Translation on components -/
 
-namespace CrystalSL2.Comp
+namespace CrystalSL2.Kashiwara
 
 /-- Translation up: the upper component of `L(1) ⊙ X`, with the shift `⟨2⟩` when it crosses
 the wall from `-2` to `-1`. -/
@@ -168,11 +168,11 @@ def Tup (X : Comp) : Comp := (X.1 + 1, X.2 + if X.1 = -2 then 2 else 0)
 def Tdown (X : Comp) : Comp := (X.1 - 1, X.2)
 
 /-- **`L(1) ⊙ X = Tup X ⊔ Tdown X`.** -/
-theorem odot_one_T (X : Comp) : odot 1 X = {Tup X} + {Tdown X} := odot_one X.1 X.2
+theorem odot_one_T (X : Comp) : Comp.odot 1 X = {Tup X} + {Tdown X} := Comp.odot_one X.1 X.2
 
-theorem odot_one_odot_one (X : Comp) : odotUnion 1 (odot 1 X) =
+theorem odot_one_odot_one (X : Comp) : Comp.odotUnion 1 (Comp.odot 1 X) =
     {Tup (Tup X)} + {Tdown (Tup X)} + ({Tup (Tdown X)} + {Tdown (Tdown X)}) := by
-  rw [odotUnion, odot_one_T, Multiset.add_bind, Multiset.singleton_bind, Multiset.singleton_bind,
+  rw [Comp.odotUnion, odot_one_T, Multiset.add_bind, Multiset.singleton_bind, Multiset.singleton_bind,
     odot_one_T, odot_one_T]
 
 /-- Iterating `Tup` walks along the starts `s, s + 1, s + 2, …`, the chapter's vertices. -/
@@ -201,4 +201,4 @@ theorem middle_wall (X : Comp) (h : X.1 = -1 ∨ X.1 = -2) :
   · simp only [Tup, Tdown]; norm_num
   · rw [add_comm]; simp only [Tup, Tdown]; norm_num
 
-end CrystalSL2.Comp
+end CrystalSL2.Kashiwara

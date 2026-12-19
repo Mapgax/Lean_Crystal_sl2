@@ -13,7 +13,7 @@ Kashiwara crystals for sl₂, and an action of the finite crystals L(n) on grade
 | The original shift rule for the action ⊙ is not associative: a counterexample | `HC.not_monoidalAt` |
 | With corrected shifts, (L(n) ⊗ L(m)) ⊙ X and L(n) ⊙ (L(m) ⊙ X) have the same components and shifts | `Comp.monoidalAt` |
 | The strings of ⊙ are Kashiwara crystals after re-weighting, and L(n) ⊗ string splits into the n + 1 strings of ⊙ | `Kashiwara.tensor_verma_eq`, `Kashiwara.tops_eq_odot` |
-| Finite crystals embed into Kashiwara crystals compatibly with ⊗, and the chapter's +ρ step is translation, not a crystal operator | `Kashiwara.ofNormal_tensor`, `Kashiwara.hc_not_string`, `Kashiwara.verma_tensor_rho`, `Comp.middle_wall` |
+| Finite crystals embed into Kashiwara crystals compatibly with ⊗, and the chapter's +ρ step is translation, not a crystal operator | `Kashiwara.ofNormal_tensor`, `Kashiwara.hc_not_string`, `Kashiwara.verma_tensor_rho`, `Kashiwara.middle_wall` |
 | An explicit associativity for ⊙ that satisfies the pentagon and the unit laws | `alpha_isCoherent` |
 
 All names are in the namespace `CrystalSL2`, except `PartialHom`.
