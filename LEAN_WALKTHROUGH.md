@@ -9,9 +9,10 @@ and read them in the order given here.
 | 2 | `CrystalSL2/PartialHom.lean` | morphisms of crystals that may send elements to 0, for any root datum |
 | 3 | `CrystalSL2/Finite.lean` | the crystals L(n), the tensor product rule, Clebsch–Gordan, failure of self-duality |
 | 4 | `CrystalSL2/HarishChandra.lean` | the algorithm ⊙, its counterexample, the corrected shifts, associativity |
-| 5 | `CrystalSL2/KashiwaraEmbedding.lean` | the strings as TauCeti `KashiwaraCrystal`s, and L(n) ⊗ string |
-| 6 | `CrystalSL2/KashiwaraBridge.lean` | the bridge from finite crystals (`ofNormal`), and the +ρ step as translation |
-| 7 | `CrystalSL2/Checks.lean` | the same theorem for small cases, by pure computation (slow, optional) |
+| 5 | `CrystalSL2/Coherence.lean` | an explicit associativity for ⊙ that satisfies the pentagon |
+| 6 | `CrystalSL2/KashiwaraEmbedding.lean` | the strings as TauCeti `KashiwaraCrystal`s, and L(n) ⊗ string |
+| 7 | `CrystalSL2/KashiwaraBridge.lean` | the bridge from finite crystals (`ofNormal`), and the +ρ step as translation |
+| 8 | `CrystalSL2/Checks.lean` | the same theorem for small cases, by pure computation (slow, optional) |
 
 The files formalize parts of an unpublished chapter, `kristal_tensor.tex`. The chapter and the author's outline of it are kept
 private; the Lean files state everything they prove in full.
@@ -278,7 +279,9 @@ The proof is the dissertation's induction on L(1) (Satz 6.3.1):
 M<k>_n = M_{n−k}, as in Straser's appendix 5.4, the same rule reads <−(2i−2)>. `SignedComp.monoidal` proves associativity
 for the shifts multiplied by any integer c, so associativity cannot decide the sign. The degrees of the quiver arrows do.
 
-**What is not claimed.** These are equalities of multisets of components, so they say that isomorphisms exist. They say nothing about a coherent choice. By Kor. 6.4.3 of my dissertation no such choice exists for the modules.
+**What is not claimed.** These are equalities of multisets of components, so they say that isomorphisms exist. They say nothing about a coherent choice.
+For components, `Coherence.lean` makes one (`alpha_isCoherent`, explained in `notes/coherence.md`). By Kor. 6.4.3 of my dissertation
+no such choice exists for the modules.
 
 **What you can learn here**
 - how to isolate the one essential computation (`gain_pair`) and leave it to case distinction and `omega`
