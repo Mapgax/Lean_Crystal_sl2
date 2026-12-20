@@ -65,10 +65,16 @@ Tup[−2] = q²[−1]. So the two operators are adjoint up to the shift ⟨2⟩,
      - E₋₁ identifies q²[0] and [−2], while F₀ keeps them apart. So v = q²[0] − [−2] has E₋₁ v = 0, hence h₋₁ v = 0.
      - But F₀ v ≠ 0 and h₋₁ F₀ v = 0, so [h₋₁, F₀] = F₀ fails on v.
    - In sl_∞ terms: block 0 is not one weight space. Its two strings would need different weights for the wall colour.
-3. **What the folded structure is.** Folding sl_∞ along a diagram involution and keeping generators of the form f + e is the shape of
-   a quantum symmetric pair (an ıquantum group, of type AIII). To my knowledge this is the structure Bao and Wang found for
-   translation functors in category O of type B. I cite this from memory; it is not checked in Lean. Testing the ıSerre relation at
-   the wall would be the next step.
+3. **Why the folded picture fails: sl₂ forgets a + b.** An earlier version of this note guessed a quantum symmetric pair (Bao–Wang).
+   That guess is withdrawn. The explanation is gl₂, see `notes/gl2_reading.md`:
+   - Read the string t as the gl₂ Verma module M(a, b), that is v_a ⊗ v_b in V_∞ ⊗ V_∞, with t = a − b − 1.
+   - L(1) ⊗ – is then V ⊗ –, acting by Δ(f) with f = Σ fᵢ. The colour of a step is the entry a or b that moves, not the block
+     label k.
+   - Blocks are weight spaces ε_a + ε_b. The wall a = b holds the single vector v_a ⊗ v_a, and E F there is q + q⁻¹ = [2]. Our
+     1 + q² = q[2] is the same up to one shift ⟨1⟩.
+   - Forgetting a + b merges steps of different colours under one label k. That is what breaks [h₋₁, F₀] = F₀ in
+     `wall_obstruction`. In V_∞ ⊗ V_∞ the vector v_{a+1} ⊗ v_a − v_a ⊗ v_{a+1} satisfies the relation.
+   - `Gl2Reading.lean` checks that this gl₂ action reproduces `Comp.odot`, shifts included.
 
-So for the chapter: the steps of an HC string between blocks k ≥ 0 behave exactly like sl_∞ crystal operators. The wall does not fit
-sl_∞. It fits either after unfolding the blocks into strings (sl_∞ with one q²), or as a symmetric pair.
+So for the chapter: the steps of an HC string between blocks k ≥ 0 behave exactly like sl_∞ crystal operators. At the wall the
+block labels lose the colour. With gl₂ labels (a, b) every step has a colour and the relations hold.
