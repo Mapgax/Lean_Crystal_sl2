@@ -12,7 +12,10 @@ and read them in the order given here.
 | 5 | `CrystalSL2/Coherence.lean` | an explicit associativity for ⊙ that satisfies the pentagon |
 | 6 | `CrystalSL2/KashiwaraEmbedding.lean` | the strings as TauCeti `KashiwaraCrystal`s, and L(n) ⊗ string |
 | 7 | `CrystalSL2/KashiwaraBridge.lean` | the bridge from finite crystals (`ofNormal`), and the +ρ step as translation |
-| 8 | `CrystalSL2/Checks.lean` | the same theorem for small cases, by pure computation (slow, optional) |
+| 8 | `CrystalSL2/SlInfty.lean` | translation functors as sl_∞ operators, and where the wall breaks them |
+| 9 | `CrystalSL2/Gl2Reading.lean` | the corrected rule as the gl₂ action on V_∞ ⊗ V_∞; the literal rule vertex by vertex |
+| 10 | `CrystalSL2/GlN.lean` | prototype: the iterated quantum coproduct on V_∞^{⊗n}, its n = 2 case, the gl₃ wall |
+| 11 | `CrystalSL2/Checks.lean` | the same theorem for small cases, by pure computation (slow, optional) |
 
 The files formalize parts of an unpublished chapter, `kristal_tensor.tex`. The chapter and the author's outline of it are kept
 private; the Lean files state everything they prove in full.

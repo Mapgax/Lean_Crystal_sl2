@@ -43,7 +43,9 @@ there the translation functors have graded lifts (Stroppel 2003, §8).
 M⟨k⟩_n = M_{n+k}, the corrected rule `Comp` is exactly graded translation with two choices:
 1. **Antidominant Vermas.** The antidominant Verma (discrete series side, t ≤ −2) is counted as the standard graded Verma
    shifted by ⟨1⟩.
-2. **Out of the wall.** Translation out of the wall uses the lift that is a two-sided adjoint of θ^on. With it,
+2. **Out of the wall.** Translation out of the wall uses the lift θ̃ that is the right adjoint of θ^on. Its own right adjoint is
+   θ^on⟨−2⟩: θ^on ⊣ θ̃ ⊣ θ^on⟨−2⟩ (dissertation convention), as in the dissertation's Ch. 6. No lift is a two-sided adjoint. With
+   θ̃,
    θ^on θ^out = Id ⊕ Id⟨2⟩, which is the dissertation's formula.
 
 The details are in `notes/gl2_reading.md`. One point is unverified: the paper indexes Vermas from the antidominant side (its

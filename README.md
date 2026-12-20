@@ -15,6 +15,10 @@ Kashiwara crystals for sl₂, and an action of the finite crystals L(n) on grade
 | The strings of ⊙ are Kashiwara crystals after re-weighting, and L(n) ⊗ string splits into the n + 1 strings of ⊙ | `Kashiwara.tensor_verma_eq`, `Kashiwara.tops_eq_odot` |
 | Finite crystals embed into Kashiwara crystals compatibly with ⊗, and the chapter's +ρ step is translation, not a crystal operator | `Kashiwara.ofNormal_tensor`, `Kashiwara.hc_not_string`, `Kashiwara.verma_tensor_rho`, `Kashiwara.middle_wall` |
 | An explicit associativity for ⊙ that satisfies the pentagon and the unit laws | `alpha_isCoherent` |
+| Translation functors as sl_∞ operators: exact away from the wall, EF = 1 + q² at the wall, and no rescaling gives sl_∞ there | `Kashiwara.EF_away`, `Kashiwara.EF_wall`, `Kashiwara.wall_obstruction` (`SlInfty.lean`) |
+| The corrected rule is the gl₂ action on V_∞ ⊗ V_∞ through the quantum coproduct, for all n, after two graded normalizations | `Kashiwara.toComp_glF`, `Kashiwara.gl_recursion` (`Gl2Reading.lean`) |
+| Prototype for gl_n: the iterated quantum coproduct on V_∞^{⊗n}; for n = 2 it gives the gl₂ step above; [2] and [3]! on the deepest wall (checked for small a) | `GlN.glF_eq_coprodF`, `GlN.wall_two`, `GlN.wall_three` (`GlN.lean`) |
+| The literal rule is the corrected one cut off at the wall, and no relabelling makes it associative | `Kashiwara.HC_component_shift`, `Kashiwara.HC_not_monoidalAt_relabel` |
 
 All names are in the namespace `CrystalSL2`, except `PartialHom`.
 
