@@ -194,4 +194,21 @@ theorem HC_not_monoidalAt_relabel {β : Type*} (φ : ℤ × ℕ → β) (hφ : F
   have h' := Multiset.map_injective hφ h
   exact absurd h' (by decide)
 
+/-- **The literal algorithm, vertex by vertex.** For a chapter input (start `s ≥ -1`, no shifts), the
+vertex `v` of the component `j` of `HC.odot` carries the shift of the corresponding component of
+`Comp.odot` (equivalently, of the gl₂ reading) if its weight is at most `-1`, and no shift above.
+So the two rules differ exactly on the vertices of weight `≥ 0` of the components that gain a shift. -/
+theorem HC_component_shift (n j : ℕ) (s : ℤ) (hs : -1 ≤ s) (hj : j ≤ n) (v : ℕ) :
+    (HC.component n ⟨s, fun _ => 0⟩ j).shift v =
+      if s + n - 2 * j + v ≤ -1 then Comp.gain n s (s + n - 2 * j) else 0 := by
+  unfold HC.component
+  by_cases ht : s + n - 2 * j ≤ -1
+  · have h1 : (HC.step1 n ⟨s, fun _ => 0⟩ j).start ≤ -1 := by simpa [HC.step1] using ht
+    rw [ite_eq_left h1]
+    simp only [HC.addShift, HC.step1, HC.wt, zero_add]
+    rw [Comp.gain_lower n j s hs hj ht]
+  · have h1 : ¬ (HC.step1 n ⟨s, fun _ => 0⟩ j).start ≤ -1 := by simpa [HC.step1] using ht
+    rw [ite_eq_right h1, ite_eq_right (show ¬ s + n - 2 * j + v ≤ -1 by omega)]
+    rfl
+
 end CrystalSL2.Kashiwara

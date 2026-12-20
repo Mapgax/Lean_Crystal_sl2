@@ -61,29 +61,50 @@ So `Comp.odot` is, for every n, the image of gl₂'s L(n) acting through the nor
 
 ## Comparison with Stroppel's graded category O
 
-Source: C. Stroppel, *Category O: gradings and translation functors*, J. Algebra 268 (2003) 301–326, §8 (semiregular case). I
-could not open that paper; I read the generalization in arXiv:2106.12114 (*BGG category O and ℤ-graded representation theory*,
-v2), which states which of its results generalize Stroppel's Theorems 8.1, 8.2 and 8.4. Its convention: M⟨k⟩_d = M_{d−k}.
+**Sources.** C. Stroppel, *Category O: gradings and translation functors*, J. Algebra 268 (2003) 301–326, §8 (semiregular case).
+I could not reach that paper. I read its generalization, arXiv:2106.12114 (*BGG category O and ℤ-graded representation theory*,
+v2), which says which of its results generalize Stroppel's Theorems 8.1, 8.2 and 8.4. Below, "stated" means stated there;
+"derived" means my own deduction from stated results.
 
-What it says, specialized to sl₂, W_λ = {1, s}:
-- Theorem 4.5: θ^on Δ(x·0) ≅ Δ(x·λ), and θ^on Δ(xs·0) ≅ Δ(x·λ)⟨−1⟩. So of the two Vermas of a block, the one of the longer element
-  (the antidominant one, our lower string) is off by one shift from the other under the standard lift.
-- Theorem 4.3: adjoint pairs (θ^on, θ^out⟨−1⟩) and (θ^out, θ^on⟨1⟩). So the standard lift θ^out is one shift away from the lift
-  that is a two-sided adjoint of θ^on.
-- Corollary 4.6: θ^out θ^on ≅ θ_s. The composite θ^on θ^out on the wall is not stated there.
+**Conventions.**
+- arXiv:2106.12114, §1 (stated): M⟨k⟩_d = M_{d−k}, so ⟨1⟩ moves a module one degree up. Simples sit in degree 0, and a graded
+  Verma has its simple head in degree 0 (Lemma 1.12). Composition factors of a graded Verma below the head carry ⟨k⟩ with k ≥ 0
+  (Corollary 2.8).
+- The dissertation and this repo (`HarishChandra.lean`, before `SignedComp`): M⟨k⟩_n = M_{n+k}, the opposite sign. So
+  dissertation ⟨k⟩ = paper ⟨−k⟩. Below, ⟨k⟩ₚ is the paper's convention and ⟨k⟩_d the dissertation's.
 
-Comparison with our normalizations:
-- **Lower strings ⟨1⟩.** This is exactly the one-step offset of Theorem 4.5: shifting the antidominant Verma by one makes θ^on send
-  both Vermas of the block to the same graded wall Verma. Match in kind and size.
-- **Translation out of the wall ⟨1⟩.** This is exactly the one-step gap of Theorem 4.3 between the standard θ^out and the shifted
-  adjoint. Match in kind and size.
-- **Signs: not verified.** Whether our ⟨1⟩ is the paper's ⟨1⟩ or ⟨−1⟩ depends on matching our q-grading to the paper's
-  M⟨k⟩_d = M_{d−k}, and on which coproduct convention corresponds to the paper's grading. I have not done that.
-- The symmetric form θ^on θ^out ≅ Id⟨1⟩ ⊕ Id⟨−1⟩, which I quoted earlier from memory, is not in the parts of arXiv:2106.12114 that
-  were read. It is still unverified.
+**The sl₂ facts.** W_λ = {1, s}, regular block {Δ(0) dominant, Δ(s·0) antidominant}, wall Verma Δ(λ), which is simple and
+projective.
+- Theorem 4.5 (stated, specialized): θ^on Δ(0) ≅ Δ(λ) and θ^on Δ(s·0) ≅ Δ(λ)⟨−1⟩ₚ; θ^out P(λ) ≅ P(s·0).
+- Theorem 4.3 (stated): adjoint pairs (θ^on, θ^out⟨−1⟩ₚ) and (θ^out, θ^on⟨1⟩ₚ). So θ^out⟨−1⟩ₚ is a two-sided adjoint of θ^on.
+- Derived: P(s·0) is the big projective, with graded Verma flag Δ(s·0) on top and Δ(0)⟨1⟩ₚ below (graded BGG reciprocity, Lemma
+  2.3, with Corollaries 2.6 and 2.8). Hence θ^on θ^out Δ(λ) ≅ Δ(λ)⟨−1⟩ₚ ⊕ Δ(λ)⟨1⟩ₚ. This is the symmetric form Id⟨−1⟩ ⊕ Id⟨1⟩
+  that I quoted earlier from memory. The paper does not state it; it follows from what the paper states.
+
+**The two normalizations, with signs (derived).** Read `Comp` in the dissertation's convention:
+1. A lower string (t ≤ −2) with `Comp` shift e is Δ(s·0)⟨e + 1⟩_d = Δ(s·0)⟨−e − 1⟩ₚ. Check: `Comp` sends the antidominant (−2, e)
+   to the wall with gain 2 and the dominant (0, e) with gain 0. Theorem 4.5 gives θ^on(Δ(s·0)⟨−1⟩ₚ) = Δ(λ)⟨−2⟩ₚ = Δ(λ)⟨2⟩_d.
+2. The translation out of the wall in `Comp` is θ^out⟨−1⟩ₚ, the two-sided adjoint of θ^on, and not the paper's standard θ^out.
+   Check: θ^out⟨−1⟩ₚ Δ(λ) has the Vermas Δ(0) and Δ(s·0)⟨−1⟩ₚ. By 1. these are the `Comp` labels (0, 0) and (−2, 0), as
+   `Comp.odot 1 (−1, 0)` says. Composing, θ^on θ^out⟨−1⟩ₚ = Id ⊕ Id⟨−2⟩ₚ = Id ⊕ Id⟨2⟩_d, which is the dissertation's rule.
+
+So, in the dissertation's convention, `Comp` is graded translation with two choices: the antidominant Verma is counted as the
+standard one shifted by ⟨1⟩_d, and the functor out of the wall is the biadjoint lift. Both choices have the size and the sign
+that the gl₂ search found. The one assumption I have not verified against the text is the identification of the paper's
+antidominant indexing (its Remark 2.5 reindexes from its reference [8]) with "s·0 is antidominant"; I took it from
+θ^out P(λ) ≅ P(s·0), which forces P(s·0) to be the big projective.
+
+## Every vertex
+
+`Comp` and the gl₂ reading give one shift per component (a graded module), so every vertex of a component carries it. They agree
+on every vertex (`scripts/vertex_check.py`, n ≤ 8, starts −1…8, vertices 0…19).
+
+The literal algorithm shifts single vertices. `HC_component_shift` proves, for all n, components and vertices, and every chapter
+input (start ≥ −1, no shifts): the literal shift of a vertex is the `Comp` shift of its component if the vertex has weight ≤ −1,
+and 0 above. So the literal algorithm is `Comp` cut off at the wall. They differ exactly on the vertices of weight ≥ 0 of the
+components that gain a shift: 1550 of 9000 vertices in the checked range, for example the vertex of weight 0 of the component
+(−1, ⟨2⟩) of L(2) ⊙ HC₀,₀ (`Comp.example_L2`), or the whole component 0 of L(3) ⊙ HC₀,₀ (`Comp.example_L3`).
 
 ## Open
 
-- The signs of the two shifts against Stroppel's grading convention, and θ^on θ^out ≅ Id⟨1⟩ ⊕ Id⟨−1⟩, from Stroppel's paper
-  itself.
-- A per-vertex comparison: the tests above compare only the first-vertex shift of each component.
+- Stroppel's §8 itself, which I could not reach; the antidominant indexing noted above.
